@@ -1,0 +1,120 @@
+{
+  "id": "home-services-hvac",
+  "label": "Commercial HVAC service and replacement (example rubric, not calibrated on real leads)",
+  "serviceName": "commercial HVAC service",
+  "example": true,
+  "maxScore": 15,
+  "tiers": {
+    "hot": 11,
+    "warm": 7
+  },
+  "textFields": [
+    "painPoint",
+    "intelNotes",
+    "title"
+  ],
+  "verticals": [
+    "Office",
+    "Retail",
+    "Restaurant",
+    "Multifamily",
+    "Light Industrial"
+  ],
+  "services": [
+    "Preventive Maintenance",
+    "Repair",
+    "Replacement",
+    "Controls Upgrade"
+  ],
+  "signals": [
+    {
+      "id": "aging_system",
+      "label": "System is old or near end of life",
+      "points": 3,
+      "when": {
+        "pattern": "\\b(\\d{2}[-\\s]year[-\\s]old|end of (its )?life|original (equipment|units?|system)|installed in (19\\d{2}|200\\d))\\b"
+      }
+    },
+    {
+      "id": "recent_outage",
+      "label": "Recent breakdown or comfort complaints",
+      "points": 3,
+      "when": {
+        "pattern": "\\b(outages?|broke down|breakdowns?|failed|no (heat|cooling|ac|a\\/c)|too (hot|cold)|comfort complaints?)\\b"
+      }
+    },
+    {
+      "id": "maintenance_lapsing",
+      "label": "Maintenance contract lapsing or out to bid",
+      "points": 3,
+      "when": {
+        "pattern": "\\b(maintenance (contract|agreement) (expires|expiring|ends|lapsed|lapsing)|out to bid|rfp|request for proposals?)\\b"
+      }
+    },
+    {
+      "id": "expansion_or_buildout",
+      "label": "New construction, expansion or tenant build-out",
+      "points": 2,
+      "when": {
+        "pattern": "\\b(new construction|expan(ding|sion)|build[-\\s]?out|renovation|new (location|site|building))\\b"
+      }
+    },
+    {
+      "id": "decision_maker_reachable",
+      "label": "Facilities or property manager with a direct contact",
+      "points": 2,
+      "when": {
+        "all": [
+          {
+            "pattern": "\\b(facilit(y|ies)|property|building|operations) (manager|director)\\b"
+          },
+          {
+            "anyPresent": [
+              "email",
+              "phone"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "large_footprint",
+      "label": "Commercial space of 20k+ sq ft",
+      "points": 2,
+      "when": {
+        "all": [
+          {
+            "not": {
+              "vertical": "Multifamily"
+            }
+          },
+          {
+            "extract": "squareFeet",
+            "gte": 20000
+          }
+        ]
+      }
+    },
+    {
+      "id": "large_multifamily",
+      "label": "Multifamily with 100+ units",
+      "points": 2,
+      "when": {
+        "all": [
+          {
+            "vertical": "Multifamily"
+          },
+          {
+            "extract": "units",
+            "gte": 100
+          }
+        ]
+      }
+    }
+  ],
+  "nextActions": {
+    "HOT": "Call within 24 hours",
+    "WARM": "Send a maintenance-plan proposal this week",
+    "COLD": "Add to the seasonal tune-up campaign"
+  }
+}

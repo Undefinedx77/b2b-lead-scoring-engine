@@ -1,0 +1,189 @@
+{
+  "id": "security-services",
+  "label": "Physical security services (guarding and patrol)",
+  "serviceName": "physical security services",
+  "example": false,
+  "maxScore": 20,
+  "tiers": {
+    "hot": 16,
+    "warm": 10
+  },
+  "textFields": [
+    "painPoint",
+    "intelNotes",
+    "title"
+  ],
+  "verticals": [
+    "Cannabis",
+    "Logistics/Warehouse",
+    "Industrial",
+    "Construction",
+    "Multifamily/HOA",
+    "Healthcare"
+  ],
+  "services": [
+    "Armed Guard",
+    "Unarmed Guard",
+    "Vehicle Patrol",
+    "Foot Patrol",
+    "Event Security",
+    "Remote Monitoring"
+  ],
+  "signals": [
+    {
+      "id": "regulatory_mandate",
+      "label": "Licensed or regulated premises with a security requirement",
+      "points": 4,
+      "when": {
+        "any": [
+          {
+            "vertical": "Cannabis"
+          },
+          {
+            "pattern": "\\b(state[-\\s]mandated|mandated (armed )?(guard|security)|license (requires|requirement))\\b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "large_facility",
+      "label": "Warehouse or logistics site of 100k+ sq ft",
+      "points": 3,
+      "when": {
+        "all": [
+          {
+            "vertical": "Logistics/Warehouse"
+          },
+          {
+            "any": [
+              {
+                "extract": "squareFeet",
+                "gte": 100000
+              },
+              {
+                "pattern": "\\bdistribution (center|hub)\\b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "industrial_park",
+      "label": "Industrial park or multi-tenant industrial site",
+      "points": 3,
+      "when": {
+        "any": [
+          {
+            "vertical": "Industrial"
+          },
+          {
+            "pattern": "\\bindustrial park\\b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recent_incident",
+      "label": "Recent theft, break-in or safety incident",
+      "points": 3,
+      "when": {
+        "pattern": "\\b(break[-\\s]?ins?|theft|thefts|burglar(y|ies)|vandalism|robbery|trespass(ing|ers)?|incidents?)\\b"
+      }
+    },
+    {
+      "id": "contract_expiring",
+      "label": "Current contract expiring or out to bid",
+      "points": 3,
+      "when": {
+        "pattern": "\\b(contract (expires|expiring|ends|is up)|up for renewal|out to bid|rfp|request for proposals?)\\b"
+      }
+    },
+    {
+      "id": "decision_maker_reachable",
+      "label": "Named decision maker with a direct contact",
+      "points": 2,
+      "when": {
+        "all": [
+          {
+            "present": "decisionMaker"
+          },
+          {
+            "anyPresent": [
+              "email",
+              "phone"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_current_vendor",
+      "label": "No current security vendor",
+      "points": 2,
+      "when": {
+        "pattern": "\\b(no (current |dedicated |on-?site )?(security|vendor|guards?)|unguarded|no security presence)\\b"
+      }
+    },
+    {
+      "id": "active_expansion",
+      "label": "Expanding, opening or adding a site",
+      "points": 2,
+      "when": {
+        "pattern": "\\b(expan(ding|sion)|new (location|facility|site|building)|grand opening|opening (soon|in)|second (location|site|facility|building))\\b"
+      }
+    },
+    {
+      "id": "compliance_requirement",
+      "label": "Insurance, audit or compliance pressure",
+      "points": 2,
+      "when": {
+        "pattern": "\\b(compliance|insurance (carrier|requirement|requires)|audit|osha)\\b"
+      }
+    },
+    {
+      "id": "vendor_dissatisfaction",
+      "label": "Unhappy with current vendor",
+      "points": 2,
+      "when": {
+        "pattern": "\\b(unhappy|dissatisfied|switching (vendors|providers)|poor service|no-?shows?|complaints? about (their|the) (vendor|guards?))\\b"
+      }
+    },
+    {
+      "id": "large_multifamily",
+      "label": "HOA or multifamily with 200+ units",
+      "points": 1,
+      "when": {
+        "all": [
+          {
+            "vertical": "Multifamily/HOA"
+          },
+          {
+            "extract": "units",
+            "gte": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "active_construction",
+      "label": "Construction in an active build phase",
+      "points": 1,
+      "when": {
+        "all": [
+          {
+            "vertical": "Construction"
+          },
+          {
+            "pattern": "\\b(active (build|job site|phase)|under construction|ground[-\\s]?breaking|framing|vertical construction)\\b"
+          }
+        ]
+      }
+    }
+  ],
+  "nextActions": {
+    "HOT": "Call within 24 hours",
+    "WARM": "Personalized email within 72 hours",
+    "COLD": "Add to monthly nurture"
+  }
+}

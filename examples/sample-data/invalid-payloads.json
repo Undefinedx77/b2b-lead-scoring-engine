@@ -1,0 +1,32 @@
+{
+  "_note": "Payloads that must be rejected (or downgraded with a warning). Used by tests and by the n8n Code-node simulation.",
+  "leads": [
+    {
+      "case": "unknown vertical",
+      "payload": {
+        "company": "Blue Harbor Self Storage",
+        "vertical": "Self Storage"
+      },
+      "expect_error": "vertical must be one of"
+    },
+    {
+      "case": "missing company",
+      "payload": {
+        "company": "",
+        "vertical": "Industrial"
+      },
+      "expect_error": "company is required"
+    }
+  ],
+  "lead_warnings": [
+    {
+      "case": "malformed email is dropped, lead still valid",
+      "payload": {
+        "company": "Example Co",
+        "vertical": "Industrial",
+        "email": "not-an-email"
+      },
+      "expect_warning": "email failed format check"
+    }
+  ]
+}
