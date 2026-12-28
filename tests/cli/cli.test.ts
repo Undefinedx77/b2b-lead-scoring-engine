@@ -79,6 +79,15 @@ describe('lse CLI', () => {
     expect(out).toContain('1 leads: 0 HOT, 0 WARM, 1 COLD'); // Industrial vertical alone is 3 points
   });
 
+  it('--row counts file rows, so it agrees with the "row N skipped" messages', async () => {
+    writeFileSync(join(dir, 'gap.json'), JSON.stringify([{ company: 'First', vertical: 'Industrial' }, { company: '' }, { company: 'Third', vertical: 'Cannabis' }]));
+    expect(await run('explain', 'gap.json', '--row', '3')).toBe(0);
+    expect(out.startsWith('Third (Cannabis)')).toBe(true);
+    err = '';
+    expect(await run('explain', 'gap.json', '--row', '2')).toBe(2);
+    expect(err).toContain('row 2 is invalid and was skipped');
+  });
+
   it.each([
     [[], 2],
     [['help'], 0],

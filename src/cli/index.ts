@@ -51,22 +51,27 @@ function need(value: string | undefined, what: string): string {
   return value;
 }
 
-async function scoreFile(io: CliIO, path: string, rubric: CompiledRubric): Promise<ScoredLead[]> {
+/** One entry per file row, in file order; `undefined` where the row was invalid (and reported). */
+async function scoreFile(io: CliIO, path: string, rubric: CompiledRubric): Promise<(ScoredLead | undefined)[]> {
   const records = await readAll(fileSource(resolve(io.cwd, path)));
-  const out: ScoredLead[] = [];
-  records.forEach((raw, i) => {
+  return records.map((raw, i) => {
     const r = processLead(raw, rubric);
-    if (r.ok) out.push(r.value);
-    else io.stderr(`row ${i + 1} skipped: ${r.errors.join('; ')}\n`);
+    if (r.ok) return r.value;
+    io.stderr(`row ${i + 1} skipped: ${r.errors.join('; ')}\n`);
+    return undefined;
   });
-  return out;
 }
 
-function pickRow(leads: readonly ScoredLead[], value: string | undefined): ScoredLead[] {
-  if (value === undefined) return [...leads];
+const valid = (rows: readonly (ScoredLead | undefined)[]): ScoredLead[] => rows.filter((s): s is ScoredLead => s !== undefined);
+
+/** --row N means the Nth row of the file, the same numbering as the "row N skipped" messages. */
+function pickRow(rows: readonly (ScoredLead | undefined)[], value: string | undefined): ScoredLead[] {
+  if (value === undefined) return valid(rows);
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 1 || n > leads.length) throw new UsageError(`--row must be between 1 and ${leads.length}`);
-  return [leads[n - 1] as ScoredLead];
+  if (!Number.isInteger(n) || n < 1 || n > rows.length) throw new UsageError(`--row must be between 1 and ${rows.length}`);
+  const picked = rows[n - 1];
+  if (!picked) throw new UsageError(`row ${n} is invalid and was skipped`);
+  return [picked];
 }
 
 async function writeOutputs(io: CliIO, dir: string, rows: readonly LeadRow[]): Promise<string> {
@@ -99,7 +104,7 @@ export async function main(argv: readonly string[], io: CliIO): Promise<number> 
     switch (command) {
       case 'score': {
         const rubric = await loadRubric(values.rubric, io.cwd);
-        const leads = rankLeads(await scoreFile(io, need(positionals[0], 'leads file'), rubric));
+        const leads = rankLeads(valid(await scoreFile(io, need(positionals[0], 'leads file'), rubric)));
         const rows = leads.map((s) => toLeadRow(s, io.now()));
         if (values.format === 'json') io.stdout(`${JSON.stringify(rows, null, 2)}\n`);
         else if (values.format === 'csv') io.stdout(toCsv([LEAD_ROW_COLUMNS, ...rows.map((r) => LEAD_ROW_COLUMNS.map((c) => r[c]))]));
@@ -144,13 +149,14 @@ export async function main(argv: readonly string[], io: CliIO): Promise<number> 
       }
       case 'demo': {
         const out: LeadRow[] = [];
+        let top: ScoredLead | undefined;
         for (const [rubricId, file] of [['security-services', 'leads.sample.json'], ['home-services-hvac', 'hvac-leads.sample.json']] as const) {
           const rubric = await loadRubric(rubricId, io.cwd);
-          const leads = rankLeads(await scoreFile(io, join(SAMPLE_DIR, file), rubric));
+          const leads = rankLeads(valid(await scoreFile(io, join(SAMPLE_DIR, file), rubric)));
           io.stdout(`Rubric: ${rubric.rubric.label}\n\n${rankedTable(leads)}\n\n${tierSummary(leads)}\n\n`);
           out.push(...leads.map((s) => toLeadRow(s, io.now())));
+          top ??= leads[0];
         }
-        const top = rankLeads(await scoreFile(io, join(SAMPLE_DIR, 'leads.sample.json'), await loadRubric('security-services', io.cwd)))[0];
         if (top) io.stdout(`Why the top lead scored what it did:\n\n${explain(top)}\n\n`);
         io.stdout(`${await writeOutputs(io, resolve(io.cwd, values.out ?? 'out'), out)}\n`);
         io.stdout('All sample data is synthetic. No network calls, no API keys.\n');
