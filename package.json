@@ -1,0 +1,40 @@
+{
+  "name": "b2b-lead-scoring-engine",
+  "version": "0.1.0",
+  "description": "Config-driven B2B lead scoring: rubrics are validated data files, every point has a reason, and negated phrases don't score.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "lse": "./dist/src/cli/index.js"
+  },
+  "scripts": {
+    "demo": "tsx src/cli/index.ts demo",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "scan": "tsx scripts/scan-sensitive.ts",
+    "samples": "tsx scripts/make-sample-csv.ts",
+    "verify": "npm run typecheck && npm run lint && npm run coverage && npm run scan -- .",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "lse": "tsx src/cli/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
