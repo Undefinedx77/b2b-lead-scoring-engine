@@ -2,7 +2,7 @@
 
 Phase 5 (verification gate), 2026-12-27, Node v22.24.0.
 
-**Automated gate: PASSED.** The human and separate-session reviews are **pending** (see "Reviews").
+**Automated gate: PASSED.** Independent review done (see "Reviews"); owner review not yet recorded.
 
 ## Checks
 
@@ -23,11 +23,12 @@ Phase 5 (verification gate), 2026-12-27, Node v22.24.0.
 
 | Review | Status |
 |---|---|
-| Gemini CLI | Not run. The CLI's free tier no longer supports this client (the same sign-in error as in `re-deal-intelligence`). Skipped by owner decision. |
-| Joey Al | Pending |
-| Separate Claude session | Pending |
+| Self-review during the build (Claude Code) | Done, below |
+| Independent review | Separate Claude session on commit `ff7b509`, 2026-12-27. Findings: 0. |
+| Owner review (Joey Al) | Not yet recorded |
+| Gemini review | Not done: the CLI's free sign-in no longer supports this client. Not claimed anywhere |
 
-The README's "How this was built" line names the two pending reviews. It stays accurate only once they're done.
+The README's "How this was built" line is: "Built with Claude Code. Independently reviewed in a separate Claude session. Details in REVIEW-REPORT.md." The owner review is added to it, and to this table, once Joey Al confirms he has read the README on GitHub.
 
 ## Builder self-review (not independent)
 
@@ -38,7 +39,7 @@ The README's "How this was built" line names the two pending reviews. It stays a
 
 ## Open items
 
-1. Joey's review and the separate Claude-session review.
+1. The owner review (Joey Al), not yet recorded. The separate Claude-session review is done.
 2. After both: tag `v0.1.0` (and, once going public, the release, branch protection and private vulnerability reporting).
 
 ## Fix pass (2026-12-27)
@@ -49,3 +50,7 @@ One pass of fixes before the owner's review, pushed as one push.
 - Coverage label corrected: the figure reported as lines (99.7%) was statements. Lines are 100%.
 - Dependabot: the `actions/checkout` and `actions/setup-node` updates were merged after CI passed on each; the TypeScript 7 group PR was closed, and TypeScript major updates are now ignored in `.github/dependabot.yml` (see `docs/DECISIONS.md`).
 - Gate re-run in a fresh clone at `89f9589`: canary caught by all three tools, gitleaks on full history clean, scanner with the private denylist 0 findings, 191 tests passed, two repeat runs green, demo green with a normal and an empty environment.
+
+## Independent review findings
+
+None for this repository in the separate Claude session's review of commit `ff7b509` (2026-12-27).
