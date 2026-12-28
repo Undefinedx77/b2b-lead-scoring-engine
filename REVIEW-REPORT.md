@@ -17,7 +17,7 @@ Phase 5 (verification gate), 2026-12-27, Node v22.24.0.
 | Tests | 191 passed in 14 files, on three consecutive runs |
 | Golden parity | 10 of 10 sample leads match on score, tier and ordered signal list. The expected-results file is pinned by SHA-256. |
 | HVAC example rubric | 6 of 6 sample leads match hand-computed scores |
-| Coverage of `src/core` | 99.7% lines, 97.9% branches (gate: 80%) |
+| Coverage of `src/core` | 100% lines (99.7% statements), 97.9% branches (gate: 80%) |
 
 ## Reviews
 
@@ -40,3 +40,12 @@ The README's "How this was built" line names the two pending reviews. It stays a
 
 1. Joey's review and the separate Claude-session review.
 2. After both: tag `v0.1.0` (and, once going public, the release, branch protection and private vulnerability reporting).
+
+## Fix pass (2026-12-27)
+
+One pass of fixes before the owner's review, pushed as one push.
+
+- README: test count corrected (190 → 191; R-02's test was added after the README was written).
+- Coverage label corrected: the figure reported as lines (99.7%) was statements. Lines are 100%.
+- Dependabot: the `actions/checkout` and `actions/setup-node` updates were merged after CI passed on each; the TypeScript 7 group PR was closed, and TypeScript major updates are now ignored in `.github/dependabot.yml` (see `docs/DECISIONS.md`).
+- Gate re-run in a fresh clone at `89f9589`: canary caught by all three tools, gitleaks on full history clean, scanner with the private denylist 0 findings, 191 tests passed, two repeat runs green, demo green with a normal and an empty environment.
