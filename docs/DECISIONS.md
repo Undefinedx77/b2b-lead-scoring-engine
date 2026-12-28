@@ -49,3 +49,7 @@ Short architecture decision records. Each one says what was decided, why, and wh
 **Decision.** `engines` is `>=22.13`, CI runs Node 22 and 24, and the tooling matches the other repos in this portfolio (TypeScript 6, Vitest 5, ESLint 10, `@types/node` 22).
 **Why.** Node 20 reached end of life in April 2026. Node 22 is the oldest LTS line still supported.
 **Cost.** Users on older Node have to upgrade.
+
+## ADR-009: TypeScript major updates wait for typescript-eslint
+
+Dependabot ignores TypeScript major versions (`.github/dependabot.yml`): the TypeScript 7 update failed `npm ci` because typescript-eslint 8.77 doesn't support it yet, so a major moves only by hand, once the linter does.
